@@ -1,9 +1,4 @@
--- =====================================================================
--- GMT352 Urban Noise GIS - Core Spatial & Analytical Queries
--- Schema: sql/01_schema.sql (SRID: 4326)
--- =====================================================================
 
--- 1. ComplaintService: Yeni vatandaş şikayeti kaydı (Point, SRID 4326)
 INSERT INTO citizen_complaints (
     district_id,
     submitted_at,
@@ -20,9 +15,6 @@ VALUES (
 )
 RETURNING complaint_id, status;
 
-
--- 2. Spatial Proximity: Hassas noktalara (hastane/okul/konut) 250 m içindeki gürültü kaynakları
--- geography dönüşümü sayesinde mesafe doğrudan metre cinsinden hesaplanır.
 SELECT
     ss.site_id,
     ss.name AS sensitive_site,
@@ -36,9 +28,6 @@ JOIN noise_sources ns
   ON ST_DWithin(ss.geom::geography, ns.geom::geography, 250)
 ORDER BY distance_m ASC;
 
-
--- 3. NoiseCalculator: İlçe bazlı gürültü ve şikayet stresi özeti
--- Ortalama ölçüm (Leq dB) ve açık şikayet sayısını birleştirerek basit bir stres skoru üretir.
 SELECT
     d.district_id,
     d.name AS district_name,
@@ -59,8 +48,6 @@ LEFT JOIN citizen_complaints cc
 GROUP BY d.district_id, d.name, d.population
 ORDER BY stress_score DESC;
 
-
--- 4. InspectionDispatcher: Açık şikayet için denetim görevi açma ve durumu güncelleme
 WITH new_task AS (
     INSERT INTO inspection_tasks (
         complaint_id,
@@ -83,3 +70,18 @@ SET status = 'in_review'
 FROM new_task nt
 WHERE cc.complaint_id = nt.complaint_id
 RETURNING nt.task_id, nt.complaint_id, nt.assigned_team, nt.state, cc.status AS complaint_status;
+
+SELECT
+    d.district_id,
+    d.name AS district_name,
+    nm.period_type,
+    COUNT(nm.measurement_id) AS measurement_count,
+    ROUND(AVG(nm.leq_db)::numeric, 2) AS avg_leq_db,
+    COUNT(DISTINCT cc.complaint_id) AS complaint_count
+FROM districts d
+JOIN noise_sources ns ON ns.district_id = d.district_id
+JOIN noise_measurements nm ON nm.source_id = ns.source_id
+LEFT JOIN citizen_complaints cc ON cc.district_id = d.district_id
+WHERE nm.leq_db >= 70.0
+GROUP BY d.district_id, d.name, nm.period_type
+ORDER BY avg_leq_db DESC, complaint_count DESC;
