@@ -2,10 +2,11 @@
 
 A PostGIS-based urban noise monitoring and field-inspection management database covering **Çankaya, Yenimahalle, and Etimesgut** districts in Ankara (`EPSG:4326`).
 
-## Project Status (Interim Milestone — Through December 22, 2026)
-- Relational PostGIS schema and sample dataset implemented and verified in pgAdmin 4.
-- Four analytical/operational query scenarios validated with screenshots.
-- Repository synced with updated `sql/02_queries.sql` and verification captures.
+## Project Status (Completed)
+- Relational PostGIS schema and spatial dataset implemented and verified in pgAdmin 4.
+- Four analytical and operational query scenarios validated with screenshots.
+- System architecture documented with UML and ER diagrams (`diagrams/`).
+- Repository fully organized and synchronized on `main`.
 
 ## Repository Structure
 ```text
@@ -29,7 +30,13 @@ gmt352_urban_noise_gis/
 └── README.md
 ```
 
-## Database Schema
+## System Diagrams (`diagrams/`)
+- `use_case.png` — System actors and core urban noise management use cases
+- `class_diagram.png` — Object-level entities, attributes, and relationships
+- `sequence_diagram.png` — Complaint submission to field inspection dispatch workflow
+- `er_diagram.png` — Entity-Relationship diagram of the 6-table PostGIS schema
+
+## Database Schema (`sql/01_schema.sql`)
 The spatial database consists of 6 relational tables in `EPSG:4326`:
 - `districts` — Study districts (Çankaya, Yenimahalle, Etimesgut)
 - `sensitive_sites` — Hospitals, residential areas, and university campuses
@@ -37,10 +44,6 @@ The spatial database consists of 6 relational tables in `EPSG:4326`:
 - `noise_measurements` — Acoustic measurements (`leq_db`)
 - `citizen_complaints` — Noise complaints with workflow status (`open`, `in_review`, etc.)
 - `inspection_tasks` — Field inspection dispatches linked to complaints
-
-### Data Integrity Notes
-- Replaced overlapping `site_id = 1` with `site_id = 15` (*Etlik Şehir Hastanesi*).
-- Added `Etlik Şehir Hastanesi Kavşağı` (`source_id = 14`) along with its corresponding measurement record.
 
 ## Verified Queries & Results (`sql/02_queries.sql`)
 
@@ -77,7 +80,7 @@ Transactional workflow for `complaint_id = 1`:
 ### 4. All-Source Nearest Sensitive Site Check (`ST_Distance`)
 Screenshot: `docs/screenshots/ss4_nearest_sensitive_site.png`
 
-Confirms that sources outside the 250 m buffer remain stored in the database and explains why they are excluded from the SS 1 proximity filter:
+Measures the distance from every monitored noise source to its nearest sensitive site:
 
 | `source_id` | Noise Source | Type | Nearest Sensitive Site | Distance (m) |
 | --- | --- | --- | --- | ---: |
@@ -89,6 +92,11 @@ Confirms that sources outside the 250 m buffer remain stored in the database and
 | 11 | Istanbul Yolu Eryaman Yonu | `arterial_node` | Eryaman 1-2 Etap Konut Bölgesi | 3164.29 |
 | 10 | Eskisehir Yolu - Konya Yolu Baglanti Kavs... | `arterial_node` | Hacettepe Universitesi Sihhiye Kamp... | 4396.86 |
 
-## Limitations & Next Steps
-- Downstream `active_complaints` filtering should be checked consistently after transitioning a complaint from `open` to `in_review`.
-- Final project submission will build on this verified interim milestone with the complete written report.
+## How to Run
+1. Enable PostGIS in a PostgreSQL database (`CREATE EXTENSION postgis;`).
+2. Run `sql/01_schema.sql` in pgAdmin 4 to create the 6 tables and load sample data.
+3. Run `sql/02_queries.sql` to execute the spatial proximity, stress score, dispatch workflow, and nearest-site queries.
+
+## Author
+- **Utku Keklik** — Hacettepe University, Department of Geomatics Engineering (`2220674058`)
+- Course: GMT352
