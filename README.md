@@ -97,6 +97,11 @@ Measures the distance from every monitored noise source to its nearest sensitive
 2. Run `sql/01_schema.sql` in pgAdmin 4 to create the 6 tables and load sample data.
 3. Run `sql/02_queries.sql` to execute the spatial proximity, stress score, dispatch workflow, and nearest-site queries.
 
+## UN Sustainable Development Alignment
+
+Although the United Nations does not enact binding domestic laws on urban noise, this project aligns with the **UN 2030 Agenda** and **New Urban Agenda (Habitat III)**—primarily **SDG 11** (Targets 11.3, 11.6, and 11.7 for sustainable cities and sensitive-site protection) and **SDG 3** (Targets 3.4 and 3.9 for health-oriented noise monitoring). It also supports **SDG 9.1** (transport infrastructure impacts), **SDG 10** (coverage-bias visibility), **SDG 16.6** (traceable inspection workflows), and **SDG 17.18** (reproducible, spatially disaggregated GIS data).
+
+
 ## Author
 - **Utku Keklik** — Hacettepe University, Department of Geomatics Engineering (`2220674058`)
 - Course: GMT352
